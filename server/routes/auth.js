@@ -107,13 +107,14 @@ if (err){
 token=jwt.sign(
     {
         userId:result.rows[0].id,
-        role:result.rows[0].role
+        role:result.rows[0].role,
+        tokenVersion: result.rows[0].token_version
     },
     
         process.env.jwt_secret
     ,
     {
-expiresIn:"15m"
+expiresIn:"1d"
     }
 )
 
@@ -122,14 +123,11 @@ return res.status(200).json({
     name:result.rows[0].name,
     email:result.rows[0].email,
     role:result.rows[0].role,
+    
     token:token
 })
 })
 });
-router.get('/jwt-profile', varifyToken,(req, res)=> {
-    res.json({
-        user: req.user
-    })});
 
 
 
@@ -138,6 +136,11 @@ router.get('/jwt-profile', varifyToken,(req, res)=> {
     res.status(500).json({error:"database server error"})
 }
 })
+router.get('/jwt-profile', varifyToken,(req, res)=> {
+    res.json({
+        user: req.user
+    })});
+
 
 function isAuthenticated(req, res, next) {
     // Your authentication check goes here
@@ -149,7 +152,7 @@ function isAuthenticated(req, res, next) {
    }
   next();
 }
-    function varifyToken(req,res,next) {
+    export function varifyToken(req,res,next) {
     
         if(!req.headers.authorization){
             return  res.status(401).json({
@@ -162,7 +165,7 @@ function isAuthenticated(req, res, next) {
         err: "Token is missing"
     });
 }
-jwt.verify(check_header,process.env.jwt_secret,function(err,decoded){
+jwt.verify(check_header,process.env.jwt_secret,async function(err,decoded){
 
     if(err){
        return res.status(401).json({
@@ -170,8 +173,29 @@ jwt.verify(check_header,process.env.jwt_secret,function(err,decoded){
         })
 
     }
+    
     req.user=decoded
-        next()
+    try {
+    
+        const result = await pool.query(
+        'SELECT token_version FROM users WHERE id = $1',
+        [decoded.userId]);
+        if (result.rows.length === 0 ||
+    decoded.tokenVersion !== result.rows[0].token_version) {
+
+    return res.status(401).json({
+        error: "Token is no longer valid"
+    });
+    
+}
+ next()
+} catch (error) {
+    return res.status(500).json(
+       { error:"internal server error"
+    }    )
+}
+
+       
     
 })
             
@@ -179,11 +203,24 @@ jwt.verify(check_header,process.env.jwt_secret,function(err,decoded){
         
         
     }
+    
+
+  function authenticateEither(req, res, next) {
+    if (req.session.userId) {
+        req.user = {
+            userId: req.session.userId
+        };
+
+        return next();
+    }
+
+    return varifyToken(req, res, next);
+}
 // isAuthenticated()
-router.get('/profiles',varifyToken,isAuthenticated,async(req,res)=>{
+router.get('/profiles',authenticateEither,async(req,res)=>{
     // res.sendFile('hacked.html',{root:'public'})
     
-   let admin= req.session.userId
+   let admin= req.user.userId
 //   let  {id,name,email,role}=req.body
     admin = await pool.query(
         'select id,name,email,role from users where id=$1 ',
@@ -199,20 +236,37 @@ router.get('/profiles',varifyToken,isAuthenticated,async(req,res)=>{
 })
 
 
-router.post('/logout',(req,res)=>{
-    req.session.destroy((err)=>{
-        if (err){
-            return res.status(500).json({
-                err:"internal server error"
-            })
-        }
-        res.clearCookie('Candyland')
-        return res.status(200).json({
-   logout:"user has been logout"
-})
-    })
-    
-})
+router.post('/logout', authenticateEither, async (req, res) => {
+    try {
+        await pool.query(
+            `UPDATE users
+             SET token_version = token_version + 1
+             WHERE id = $1`,
+            [req.user.userId]
+        );
+
+        req.session.destroy((err) => {
+            if (err) {
+                return res.status(500).json({
+                    error: "Session destruction failed"
+                });
+            }
+
+            res.clearCookie('Candyland');
+
+            return res.status(200).json({
+               logout:"user has been logout"
+            });
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            error: "Internal server error"
+        });
+    }
+});
 
 
  export default router
