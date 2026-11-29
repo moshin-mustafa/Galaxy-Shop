@@ -1,308 +1,367 @@
 
-/* =========================================
-   GALAXY SHOP — ORDER HISTORY
-   Premium E-commerce Dashboard
-========================================= */
+/* =========================
+   GLOBAL
+========================= */
 
-/* 1. Global reset */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-:root {
-    --primary: #243b80;
-    --primary-dark: #192c63;
-    --background: #f4f6fb;
-    --surface: #ffffff;
-    --text-main: #172033;
-    --text-secondary: #69758a;
-    --border: #e7eaf1;
-    --blue-light: #edf2ff;
-    --shadow: 0 8px 30px rgba(25, 44, 99, 0.055);
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-    min-height: 100vh;
-    padding: 55px 35px;
-    font-family: "Inter", "Segoe UI", Arial, sans-serif;
-    background:
-        radial-gradient(circle at 10% 0%, #e9efff 0, transparent 32%),
-        var(--background);
-    color: var(--text-main);
+    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    color: #202326;
+    line-height: 1.6;
 }
 
-/* 2. Main order history layout */
-#main-div {
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+:root {
+    --cyan: #00b9c9;
+    --cyan-dark: #009ba9;
+    --text: #202326;
+    --muted: #777f85;
+    --border: #e9edef;
+    --light: #f6f8f8;
+}
+
+
+/* =========================
+   NAVBAR
+========================= */
+
+.main {
     width: 100%;
-    max-width: 1150px;
-    margin: 0 auto;
-
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 25px;
-
-    transition: 0.3s ease;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
-/* Page heading */
-#main-div::before {
-    content: "Your Order History";
-    grid-column: 1 / -1;
-    display: block;
+.main nav {
+    max-width: 1240px;
+    min-height: 76px;
+    margin: auto;
+    padding: 0 28px;
 
-    font-size: 29px;
-    font-weight: 750;
-    letter-spacing: -0.8px;
-    color: var(--text-main);
-
-    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 32px;
 }
 
-/* 3. Individual order card */
-.hc {
-    position: relative;
-    overflow: hidden;
+.main nav a {
+    color: #555e63;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.main nav a:hover {
+    color: var(--cyan-dark);
+}
+
+
+/* =========================
+   ORDER HISTORY CONTAINER
+========================= */
+
+.main-div-container {
+    max-width: 1240px;
+    margin: 55px auto 90px;
+    padding: 0 28px;
 
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 15px;
-
-    padding: 27px;
-    background: var(--surface);
-
-    border: 1px solid var(--border);
-    border-radius: 17px;
-
-    box-shadow: var(--shadow);
-
-    transition:
-        opacity 0.3s ease,
-        filter 0.3s ease,
-        transform 0.3s ease,
-        box-shadow 0.3s ease;
+    gap: 20px;
 }
 
-/* Decorative top border */
-.hc::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
 
-    background: linear-gradient(
-        90deg,
-        #243b80,
-        #6689e8
-    );
+/* =========================
+   ORDER CARDS
+========================= */
+
+.hc {
+    width: 100%;
+    padding: 24px;
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    transition: box-shadow 0.22s ease,
+                border-color 0.22s ease;
 }
 
 .hc:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 35px rgba(25, 44, 99, 0.09);
+    border-color: #d8e9eb;
+    box-shadow: 0 10px 28px rgba(20, 35, 40, 0.06);
 }
 
-/* 4. Order ID */
-.hc > .id:first-of-type {
-    font-size: 18px;
-    font-weight: 750;
-    color: var(--primary-dark);
-    letter-spacing: 0.2px;
+
+/* =========================
+   ORDER INFORMATION
+========================= */
+
+.hc > .id:first-child,
+.hc > .Date,
+.hc > .payment_status,
+.hc > .total_price {
+    min-width: 0;
+    padding: 13px 14px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+
+    background: var(--light);
+    border-radius: 6px;
+
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
 }
 
-/* 5. Order date */
-.Date {
+
+/* Information labels */
+
+.hc > .id:first-child::before {
+    content: "ORDER ID";
+}
+
+.hc > .Date::before {
+    content: "ORDER DATE";
+}
+
+.hc > .payment_status::before {
+    content: "PAYMENT STATUS";
+}
+
+.hc > .total_price::before {
+    content: "ORDER TOTAL";
+}
+
+.hc > .id:first-child::before,
+.hc > .Date::before,
+.hc > .payment_status::before,
+.hc > .total_price::before {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+
+/* Payment information */
+
+.hc > .payment_status {
+    color: #21966b;
+}
+
+
+/* =========================
+   VIEW DETAILS BUTTON
+========================= */
+
+.view-detail {
+    grid-column: 1 / -1;
+    justify-self: start;
+
+    min-width: 120px;
+    padding: 10px 19px;
+
+    background: #ffffff;
+    color: var(--cyan-dark);
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+
     font-size: 13px;
-    color: var(--text-secondary);
-    line-height: 1.5;
-}
-
-/* 6. Payment status */
-.payment_status {
-    display: inline-flex;
-    align-self: flex-start;
-    align-items: center;
-
-    padding: 7px 13px;
-
-    border-radius: 30px;
-    background: #fff6df;
-    color: #96630b;
-
-    font-size: 12px;
     font-weight: 700;
     text-transform: capitalize;
-    letter-spacing: 0.3px;
-}
 
-/* 7. Total price */
-.total_price {
-    padding-top: 17px;
-    border-top: 1px solid var(--border);
-
-    font-size: 23px;
-    font-weight: 750;
-    color: var(--primary);
-
-    letter-spacing: -0.5px;
-}
-
-/* 8. Details button */
-.view-detail {
-    width: 100%;
-    border: none;
-    border-radius: 9px;
-
-    padding: 13px 18px;
-
-    background: var(--primary);
-    color: #ffffff;
-
-    font-size: 14px;
-    font-weight: 650;
-    letter-spacing: 0.2px;
-
-    cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: 0.2s ease;
 }
 
 .view-detail:hover {
-    background: var(--primary-dark);
-    box-shadow: 0 5px 15px rgba(36, 59, 128, 0.2);
+    background: var(--cyan);
+    color: #ffffff;
 }
 
-.view-detail:focus {
-    outline: 3px solid rgba(74, 111, 210, 0.25);
-    outline-offset: 3px;
-}
 
-/* 9. Product details */
-.hc > .view-detail ~ .id {
-    padding: 4px 0;
+/* =========================
+   ORDER ITEM DETAILS
+========================= */
 
-    font-size: 14px;
-    font-weight: 650;
-    color: #34415a;
-}
+.hc > .id:not(:first-child),
+.hc > .price_at_purchase,
+.hc > .quantity {
+    min-width: 0;
+    padding: 12px;
 
-.price_at_purchase {
-    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
 
-    background: #f0f4ff;
-    border-radius: 9px;
-
-    color: #294a9b;
-    font-size: 14px;
-    font-weight: 650;
-}
-
-.price_at_purchase::before {
-    content: "Price at purchase: ";
-    color: var(--text-secondary);
-    font-weight: 450;
-}
-
-.quantity {
-    display: inline-flex;
-    align-self: flex-start;
-
-    padding: 8px 13px;
-
-    background: #edf8f2;
-    border-radius: 30px;
-
-    color: #23764b;
+    color: #555e63;
     font-size: 13px;
-    font-weight: 650;
+    overflow-wrap: anywhere;
 }
 
-.quantity::before {
-    content: "Quantity: ";
-    margin-right: 4px;
-    font-weight: 450;
+
+/* Detail labels */
+
+.hc > .id:nth-child(6)::before {
+    content: "ORDER ITEM ID";
 }
 
-/* =========================================
-   10. FOCUS EFFECT — ORDER DETAILS
-========================================= */
-
-/* Blur other order cards while a Details button has focus */
-#main-div:focus-within .hc:not(:focus-within) {
-    filter: blur(5px);
-    opacity: 0.25;
-    transform: scale(0.97);
-    pointer-events: none;
+.hc > .id:nth-child(7)::before {
+    content: "PRODUCT";
 }
 
-/* Highlight selected card */
-.hc:focus-within {
-    z-index: 2;
-    box-shadow: 0 15px 45px rgba(25, 44, 99, 0.13);
-    border-color: #aabce9;
+.hc > .price_at_purchase::before {
+    content: "PRICE AT PURCHASE";
 }
 
-/* Blur the selected order's summary */
-.hc:focus-within > .id:first-of-type,
-.hc:focus-within > .Date,
-.hc:focus-within > .payment_status,
-.hc:focus-within > .total_price {
-    filter: blur(5px);
-    opacity: 0.25;
-    transition: 0.3s ease;
+.hc > .quantity::before {
+    content: "QUANTITY";
 }
 
-/* Keep button and product details clear */
-.hc:focus-within > .view-detail,
-.hc:focus-within > .view-detail ~ .id,
-.hc:focus-within > .price_at_purchase,
-.hc:focus-within > .quantity {
-    filter: none;
-    opacity: 1;
+.hc > .id:nth-child(6)::before,
+.hc > .id:nth-child(7)::before,
+.hc > .price_at_purchase::before,
+.hc > .quantity::before {
+    display: block;
+    margin-bottom: 5px;
+
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
 }
 
-/* =========================================
-   11. Responsive design
-========================================= */
 
-@media (max-width: 800px) {
-    body {
-        padding: 35px 22px;
+/* =========================
+   RE-ORDER BUTTON
+========================= */
+
+.re-order {
+    grid-column: 1 / -1;
+    justify-self: start;
+
+    min-width: 140px;
+    padding: 11px 20px;
+
+    background: var(--cyan);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: capitalize;
+
+    transition: background 0.2s ease,
+                transform 0.2s ease;
+}
+
+.re-order:hover {
+    background: var(--cyan-dark);
+    transform: translateY(-2px);
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 850px) {
+
+    .hc {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 18px;
+        gap: 12px;
     }
 
-    #main-div {
-        grid-template-columns: 1fr;
-        max-width: 550px;
+    .main-div-container {
+        padding: 0 20px;
     }
 
-    #main-div::before {
-        font-size: 26px;
-    }
 }
 
-@media (max-width: 480px) {
-    body {
-        padding: 25px 14px;
+
+@media (max-width: 600px) {
+
+    .main nav {
+        min-height: 65px;
+        padding: 0 18px;
+        gap: 19px;
     }
 
-    #main-div {
-        gap: 18px;
+    .main nav a {
+        font-size: 12px;
+    }
+
+    .main-div-container {
+        margin-top: 35px;
+        padding: 0 16px;
+        gap: 15px;
     }
 
     .hc {
-        padding: 22px;
-        border-radius: 13px;
+        padding: 14px;
+        gap: 10px;
     }
 
-    .total_price {
-        font-size: 21px;
+    .hc > .id:first-child,
+    .hc > .Date,
+    .hc > .payment_status,
+    .hc > .total_price {
+        padding: 11px;
+        font-size: 12px;
+    }
+
+    .view-detail,
+    .re-order {
+        min-height: 40px;
+    }
+}
+
+
+@media (max-width: 400px) {
+
+    .main nav {
+        gap: 12px;
+    }
+
+    .main nav a {
+        font-size: 11px;
+    }
+
+    .hc {
+        grid-template-columns: 1fr;
+    }
+
+    .view-detail,
+    .re-order {
+        width: 100%;
     }
 }
