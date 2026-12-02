@@ -1,5 +1,7 @@
 //  to let admin delete an exsisting product
 
+
+
 let main= document.querySelector('#add_main')
 let add = document.createElement('button')
 add.innerText='Add new products'
@@ -15,14 +17,14 @@ add.innerText='Add new products'
         price.placeholder ="Enter price "
         stock_quantity.placeholder ="Enter Stock Quantity "
         image.placeholder='enter image'
+        image.type="file"
+      image.setAttribute("accept", "image/jpeg,image/png,image/webp")
 main.appendChild(add)
 async function addi_product() {
     add.addEventListener('click',()=>{
         // for(let i=0 ; i<4;i++){
             
         // }
-
-    
         main.appendChild(namee)
         main.appendChild(category)
         main.appendChild(price)
@@ -31,17 +33,24 @@ async function addi_product() {
         main.appendChild(save)
         save.innerText="save "
         save.addEventListener('click',async()=>{
+            const formdata=new FormData(
+
+                
+    // name:namee.value,
+    // category:category.value,
+    // price:price.value,
+    // stock_quantity:stock_quantity.value
+            
+            )
+            formdata.append("name",namee.value)
+            formdata.append("category",category.value)
+            formdata.append("price",price.value)
+            formdata.append("stock_quantity",stock_quantity   .value)
+            formdata.append("image",image.files[0])
         let add = await fetch('/adding',{
 method:"POST",
-headers:{
-     'Content-type':'application/json'
-},
-body:JSON.stringify({
-name:namee.value,
-category:category.value,
-price:price.value,
-stock_quantity:stock_quantity.value
-})
+body:formdata
+
 
 
 })
