@@ -1,34 +1,56 @@
 // handle not null in cart at the end
 // Check stock availability.
+//to  be able to delete items quntity
 // Since you already check that the cart contains items before placing the order, this shouldn't normally happen in your current flow. Still, keep this edge case in mind for later.
 import express from 'express'
 import pool from '../database.js';
+import safepay from '../safepay.js';
+import axios from 'axios';
 const  router=express.Router()
+
+
 router.get('/',async(req,res)=>{
     try {
-        
         if (!req.session.userId){
              return res.status(401).json(
                {error:'You must login'} 
             )
         }
+        let cart_items= await pool.query(
+            '  SELECT cart_items.quantity,cart_items.product_id,products.name,products.category,products.price ,products.img_url from carts inner join cart_items  on carts.id=cart_items.cart_id join products on cart_items.product_id=products.id where user_id =$1',
+            [req.session.userId]
+        )
     let carts= await pool.query( ' SELECT   sum(products.price*cart_items.quantity) as total FROM cart_items  JOIN products  ON cart_items.product_id=products.id JOIN carts ON cart_items.cart_id = carts.id WHERE carts.user_id=$1 ',
         [req.session.userId])
+ 
         return res.status(200).json({
 
-            cart:carts.rows,
-            total:carts.rows[0].total
+           
+            total:carts.rows[0].total,
+            cart_items:cart_items.rows
+        
         })
+         
+       
     } catch (error) {
         return res.status(500).json({
             error:"internal databse error"
         })
     }
+//     finally{
+// //  return res.render('cart',)
+//     }
+})
+router.get('/ok',async(req,res)=>{
+    res.render('cart')
 })
 router.post('/adding_product',async(req,res)=>{
     if (!req.session.userId){
         return res.status(401).json(
-           {error:'You must login'} 
+           {error:'You must login'
+            
+           },
+            
         )
     }
     
@@ -193,26 +215,103 @@ let order_save = await client.query(
  
  
     }
-    let del= await client.query(
-        'DELETE FROM cart_items WHERE  cart_id= $1 Returning *',
-        [odr.rows[0].id]
-    )
-    await client.query('COMMIT')
+  
+    // Save the new order ID and convert rupees to paisas
+    const orderId = oders_on.rows[0].id;
+    const amountInPaisas = Math.round(
+        Number(total.rows[0].total) * 100
+    );
 
+    // Commit the order before contacting Safepay
+    await client.query('COMMIT');
 
+    // Release the database connection
+    client.release();
+    client = null;
 
+    try {
+        // 1. Create a Safepay payment tracker
+        const sessionResponse = await safepay.payments.session.setup({
+            merchant_api_key: process.env.SAFEPAY_PUBLIC_KEY,
+            intent: 'CYBERSOURCE',
+            mode: 'payment',
+            entry_mode: 'raw',
+            currency: 'PKR',
+            amount: amountInPaisas,
+            metadata: {
+                order_id: String(orderId)
+            },
+            include_fees: false
+        });
 
+        const trackerToken = sessionResponse?.data?.tracker?.token;
 
+        if (!trackerToken) {
+            throw new Error('Safepay did not return a tracker token');
+        }
 
-            return res.status(201).json({
-                odr:odr.rows[0].id,
-                cart_items:cart_item.rows,
-                product_price:product_price.rows,
-                total:total.rows[0].total,
-                oders_on:oders_on.rows[0].id,
-                del:del.rows[0]
-            })
-        
+    const trackerSave = await pool.query(
+    `UPDATE orders
+     SET payment_tracker = $1
+     WHERE id = $2 AND user_id = $3`,
+    [trackerToken, orderId, req.session.userId]
+);
+
+if (trackerSave.rowCount !== 1) {
+    throw new Error('Could not save payment tracker to order');
+}
+
+// 3. Generate a temporary authentication token
+const authResponse = await axios.post(
+    'https://sandbox.api.getsafepay.com/client/passport/v1/token',
+    {},
+    {
+        headers: {
+            'X-SFPY-MERCHANT-SECRET': process.env.SAFEPAY_SECRET_KEY,
+            'Content-Type': 'application/json'
+        },
+        timeout: 15000
+    }
+);
+
+const authToken = authResponse?.data?.data;
+
+        if (!authToken) {
+            throw new Error('Safepay did not return an authentication token');
+        }
+
+        // 4. Generate the hosted checkout URL
+      const checkoutUrl = safepay.checkout.createCheckoutUrl({
+    tracker: trackerToken,
+    tbt: authToken,
+    env: 'sandbox',
+    source: 'hosted',
+    redirect_url: 'http://localhost:3000/payment/return',
+    cancel_url: 'http://localhost:3000/payment/cancel'
+});
+
+if (!checkoutUrl || typeof checkoutUrl !== 'string') {
+    throw new Error('Safepay did not return a valid checkout URL');
+}
+
+        return res.status(201).json({
+            message: 'Order created. Continue to Safepay checkout.',
+            order_id: orderId,
+            checkout_url: checkoutUrl
+        });
+
+    } catch (paymentError) {
+        console.error(
+            'Safepay checkout initialization failed:',
+            paymentError.message
+        );
+
+        return res.status(502).json({
+            error: 'The order was created, but checkout could not be started.',
+            order_id: orderId
+        });
+    }
+
 
     } catch (error) {
         try {
