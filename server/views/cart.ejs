@@ -1,19 +1,83 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="theme-color" content="#ffffff">
+    <title>Shopping Cart | Galaxy-Shop</title>
+
+    <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/cart.css">
 </head>
 <body>
 
+    <%- include('partials/navbar.ejs') %>
 
+    <main class="cart-page">
 
-    <%- include('partials/navbar') %>
-    
-     <h1 class="item"></h1>
-<div id="cart-container"></div>
+        <section class="cart-heading">
+            <div>
+                <span class="eyebrow">YOUR SHOPPING BAG</span>
+                <h1 class="item">Shopping Cart</h1>
+                <p>Review your selected products before checkout.</p>
+            </div>
+
+            <a href="/#product-section" class="continue-shopping">
+                ← Continue shopping
+            </a>
+        </section>
+
+        <section class="cart-layout">
+
+            <div class="cart-left">
+                <div class="cart-section-heading">
+                    <h2>Your items</h2>
+                    <span>Manage your selection</span>
+                </div>
+
+                <div id="cart-container" class="cart-items" aria-live="polite">
+                </div>
+            </div>
+
+            <aside class="cart-summary">
+
+                <span class="eyebrow">ORDER SUMMARY</span>
+
+                <h2>Order details</h2>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <span>Order total</span>
+                    <strong id="cart-total">Rs. 0</strong>
+                </div>
+
+                <p class="summary-note">
+                    Your final checkout amount will be confirmed before payment.
+                </p>
+
+                <button id="place-order" class="place_order" disabled>
+                    Proceed to checkout
+                    <span>→</span>
+                </button>
+
+                <div class="payment-note">
+                    <span>✓</span>
+                    Secure checkout
+                </div>
+
+            </aside>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>© 2026 Galaxy-Shop. All rights reserved.</p>
+        <a href="/">Continue shopping ↑</a>
+    </footer>
+
     <script src="/cart.js"></script>
 
 </body>
