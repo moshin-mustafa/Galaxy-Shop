@@ -1,21 +1,86 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-<link rel="stylesheet" href="/style.css">
+    <meta name="theme-color" content="#ffffff">
+    <title>Galaxy-Shop | Electronics & Gadgets</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-        <%- include("partials/navbar.ejs") %>
-        <main>
-        <h1>Galaxy-Shop</h1>
-        <h2>Our Products</h2>
+
+    <%- include("partials/navbar.ejs") %>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <span class="eyebrow">WELCOME TO GALAXY-SHOP</span>
+
+                <h1>Technology for<br>everyday life.</h1>
+
+                <p>
+                    Discover quality electronics and everyday gadgets
+                    selected to make life a little better.
+                </p>
+
+                <a href="#product-section" class="hero-button">
+                    Explore products <span>→</span>
+                </a>
+            </div>
+
+            <div class="hero-side">
+                <div class="hero-accent"></div>
+                <span>DISCOVER SOMETHING NEW</span>
+            </div>
+        </section>
+
+        <section class="benefits">
+            <div class="benefit">
+                <span class="benefit-icon">✓</span>
+                <div>
+                    <h3>Quality products</h3>
+                    <p>Carefully selected gadgets</p>
+                </div>
+            </div>
+
+            <div class="benefit">
+                <span class="benefit-icon">↗</span>
+                <div>
+                    <h3>Easy shopping</h3>
+                    <p>A simple shopping experience</p>
+                </div>
+            </div>
+
+            <div class="benefit">
+                <span class="benefit-icon">♡</span>
+                <div>
+                    <h3>Made for you</h3>
+                    <p>Technology for everyday needs</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="products-section" id="product-section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">OUR COLLECTION</span>
+                    <h2>Explore our products</h2>
+                    <p>Find the right technology for you.</p>
+                </div>
+
+                <a href="#product-list" class="view-all">View collection →</a>
+            </div>
+
+            <section id="product-list" class="product-list"></section>
+        </section>
     </main>
-    <section id="product-list" class="product-list">
-    </section>
-    <button id="logout-btn" class="style">Logout</button>
-  <script src="/script.js"></script>
-   <script src="/postreq.js"></script> 
+
+    <footer class="site-footer">
+        <p>© 2026 Galaxy-Shop. All rights reserved.</p>
+        <a href="/">Back to top ↑</a>
+    </footer>
+
+    <script src="/script.js"></script>
 </body>
 </html>
