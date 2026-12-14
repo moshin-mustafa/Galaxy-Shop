@@ -1,0 +1,367 @@
+
+/* =========================
+   GLOBAL
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    color: #202326;
+    line-height: 1.6;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+:root {
+    --cyan: #00b9c9;
+    --cyan-dark: #009ba9;
+    --text: #202326;
+    --muted: #777f85;
+    --border: #e9edef;
+    --light: #f6f8f8;
+}
+
+
+/* =========================
+   NAVBAR
+========================= */
+
+.main {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.main nav {
+    max-width: 1240px;
+    min-height: 76px;
+    margin: auto;
+    padding: 0 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 32px;
+}
+
+.main nav a {
+    color: #555e63;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.main nav a:hover {
+    color: var(--cyan-dark);
+}
+
+
+/* =========================
+   ORDER HISTORY CONTAINER
+========================= */
+
+.main-div-container {
+    max-width: 1240px;
+    margin: 55px auto 90px;
+    padding: 0 28px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* =========================
+   ORDER CARDS
+========================= */
+
+.hc {
+    width: 100%;
+    padding: 24px;
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    transition: box-shadow 0.22s ease,
+                border-color 0.22s ease;
+}
+
+.hc:hover {
+    border-color: #d8e9eb;
+    box-shadow: 0 10px 28px rgba(20, 35, 40, 0.06);
+}
+
+
+/* =========================
+   ORDER INFORMATION
+========================= */
+
+.hc > .id:first-child,
+.hc > .Date,
+.hc > .payment_status,
+.hc > .total_price {
+    min-width: 0;
+    padding: 13px 14px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+
+    background: var(--light);
+    border-radius: 6px;
+
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* Information labels */
+
+.hc > .id:first-child::before {
+    content: "ORDER ID";
+}
+
+.hc > .Date::before {
+    content: "ORDER DATE";
+}
+
+.hc > .payment_status::before {
+    content: "PAYMENT STATUS";
+}
+
+.hc > .total_price::before {
+    content: "ORDER TOTAL";
+}
+
+.hc > .id:first-child::before,
+.hc > .Date::before,
+.hc > .payment_status::before,
+.hc > .total_price::before {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+
+/* Payment information */
+
+.hc > .payment_status {
+    color: #21966b;
+}
+
+
+/* =========================
+   VIEW DETAILS BUTTON
+========================= */
+
+.view-detail {
+    grid-column: 1 / -1;
+    justify-self: start;
+
+    min-width: 120px;
+    padding: 10px 19px;
+
+    background: #ffffff;
+    color: var(--cyan-dark);
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: capitalize;
+
+    transition: 0.2s ease;
+}
+
+.view-detail:hover {
+    background: var(--cyan);
+    color: #ffffff;
+}
+
+
+/* =========================
+   ORDER ITEM DETAILS
+========================= */
+
+.hc > .id:not(:first-child),
+.hc > .price_at_purchase,
+.hc > .quantity {
+    min-width: 0;
+    padding: 12px;
+
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+
+    color: #555e63;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+
+/* Detail labels */
+
+.hc > .id:nth-child(6)::before {
+    content: "ORDER ITEM ID";
+}
+
+.hc > .id:nth-child(7)::before {
+    content: "PRODUCT";
+}
+
+.hc > .price_at_purchase::before {
+    content: "PRICE AT PURCHASE";
+}
+
+.hc > .quantity::before {
+    content: "QUANTITY";
+}
+
+.hc > .id:nth-child(6)::before,
+.hc > .id:nth-child(7)::before,
+.hc > .price_at_purchase::before,
+.hc > .quantity::before {
+    display: block;
+    margin-bottom: 5px;
+
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+
+/* =========================
+   RE-ORDER BUTTON
+========================= */
+
+.re-order {
+    grid-column: 1 / -1;
+    justify-self: start;
+
+    min-width: 140px;
+    padding: 11px 20px;
+
+    background: var(--cyan);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: capitalize;
+
+    transition: background 0.2s ease,
+                transform 0.2s ease;
+}
+
+.re-order:hover {
+    background: var(--cyan-dark);
+    transform: translateY(-2px);
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 850px) {
+
+    .hc {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 18px;
+        gap: 12px;
+    }
+
+    .main-div-container {
+        padding: 0 20px;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .main nav {
+        min-height: 65px;
+        padding: 0 18px;
+        gap: 19px;
+    }
+
+    .main nav a {
+        font-size: 12px;
+    }
+
+    .main-div-container {
+        margin-top: 35px;
+        padding: 0 16px;
+        gap: 15px;
+    }
+
+    .hc {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .hc > .id:first-child,
+    .hc > .Date,
+    .hc > .payment_status,
+    .hc > .total_price {
+        padding: 11px;
+        font-size: 12px;
+    }
+
+    .view-detail,
+    .re-order {
+        min-height: 40px;
+    }
+}
+
+
+@media (max-width: 400px) {
+
+    .main nav {
+        gap: 12px;
+    }
+
+    .main nav a {
+        font-size: 11px;
+    }
+
+    .hc {
+        grid-template-columns: 1fr;
+    }
+
+    .view-detail,
+    .re-order {
+        width: 100%;
+    }
+}

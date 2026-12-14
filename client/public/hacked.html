@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+        <h1 class="h1"></h1>
+        <h2 class="h2"></h2>
+        <h2 class="h2"></h2>
+        <h2 class="h2"></h2>
+    <script src="/hacked_sc.js"></script>
+</body>
+<style>
+body {
+    background-color: black;
+    color: lime;
+    font-family: "Courier New", monospace;
+    padding: 20px;
+}
+
+.blink::after {
+    content: "...";
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 50% {
+        opacity: 1;
+    }
+    51%, 100% {
+        opacity: 0;
+    }
+}
+</style>
+</html>
